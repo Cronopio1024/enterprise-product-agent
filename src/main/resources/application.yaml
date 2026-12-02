@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: enterprise-product-agent
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8080
+
+deepseek:
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  api-key: ${DEEPSEEK_API_KEY}
+  model: ${DEEPSEEK_MODEL:deepseek-flash}
+  connect-timeout: 5s
+  read-timeout: 45s
+  max-output-tokens: 1200

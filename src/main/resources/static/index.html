@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="知航企业产品知识问答 Agent 演示">
+    <title>知航 · 产品知识问答</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main id="app" v-cloak class="app-shell">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">ENTERPRISE PRODUCT AGENT</p>
+            <h1>知航产品知识助手</h1>
+        </div>
+        <button class="ghost-button" type="button" :disabled="loading" @click="newConversation">
+            新会话
+        </button>
+    </header>
+
+    <section class="notice">
+        本页面使用虚构演示产品资料。实时价格和席位来自工具查询，不构成真实商业承诺。
+    </section>
+
+    <section ref="chatPanel" class="chat-panel" aria-live="polite">
+        <div v-if="messages.length === 0" class="empty-state">
+            <div class="empty-mark">知</div>
+            <h2>可以问我什么？</h2>
+            <p>例如：“团队版支持哪些能力？”或“团队版现在多少钱，还有席位吗？”</p>
+            <div class="suggestions">
+                <button v-for="item in suggestions" :key="item" type="button"
+                        @click="useSuggestion(item)">
+                    {{ item }}
+                </button>
+            </div>
+        </div>
+
+        <article v-for="(message, index) in messages" :key="message.id || index"
+                 class="message" :class="message.role">
+            <div class="avatar">{{ message.role === 'user' ? '你' : '知' }}</div>
+            <div class="message-body">
+                <div class="message-meta">
+                    <strong>{{ message.role === 'user' ? '你' : '知航助手' }}</strong>
+                    <time v-if="message.createdAt">{{ formatTime(message.createdAt) }}</time>
+                </div>
+                <p class="message-content">{{ plainText(message.content) }}</p>
+
+                <div v-if="message.toolExecutions?.length" class="tool-list">
+                    <span v-for="tool in message.toolExecutions" :key="tool.name + tool.status"
+                          class="tag" :class="{ failed: tool.status !== 'SUCCESS' }">
+                        工具：{{ tool.name }} · {{ tool.status === 'SUCCESS' ? '成功' : '失败' }}
+                    </span>
+                </div>
+
+                <div v-if="message.sources?.length" class="source-list">
+                    <span class="source-label">参考资料</span>
+                    <span v-for="source in message.sources"
+                          :key="source.documentId + source.section" class="tag">
+                        {{ source.title }} · {{ source.section }}
+                    </span>
+                </div>
+            </div>
+        </article>
+
+        <article v-if="loading" class="message assistant">
+            <div class="avatar">知</div>
+            <div class="message-body">
+                <div class="message-meta"><strong>知航助手</strong></div>
+                <p class="thinking">正在检索产品资料<span class="dots">...</span></p>
+            </div>
+        </article>
+    </section>
+
+    <div v-if="error" class="error-banner" role="alert">
+        <span>{{ error }}</span>
+        <button v-if="failedMessage" type="button" :disabled="loading" @click="retry">
+            重试
+        </button>
+    </div>
+
+    <form class="composer" @submit.prevent="send">
+        <textarea v-model="input" maxlength="2000" rows="2"
+                  :disabled="loading"
+                  placeholder="输入产品问题，例如：企业版支持什么？"
+                  @keydown.enter.exact.prevent="send"></textarea>
+        <div class="composer-footer">
+            <span>Enter 发送 · Shift + Enter 换行</span>
+            <button class="send-button" type="submit"
+                    :disabled="loading || !input.trim()">
+                {{ loading ? '处理中' : '发送' }}
+            </button>
+        </div>
+    </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
